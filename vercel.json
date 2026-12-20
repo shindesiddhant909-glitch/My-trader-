@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/scan.js": { "maxDuration": 120 },
+    "api/deals.js": { "maxDuration": 30 }
+  },
+  "crons": [ { "path": "/api/deals", "schedule": "30 12 * * 1-5" } ]
+}
