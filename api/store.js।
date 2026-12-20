@@ -1,0 +1,39 @@
+// api/store.js
+let client = null, tried = false;
+
+function getClient() {
+  if (tried) return client;
+  tried = true;
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
+  if (!url || !token) return null;
+  try {
+    const { Redis } = require('@upstash/redis');
+    client = new Redis({ url, token });
+  } catch (e) { client = null; }
+  return client;
+}
+
+async function get(key) {
+  const c = getClient();
+  if (!c) return null;
+  try { return await c.get(key); } catch (e) { return null; }
+}
+
+async function set(key, value, ttlSeconds) {
+  const c = getClient();
+  if (!c) return false;
+  try {
+    if (ttlSeconds) await c.set(key, value, { ex: ttlSeconds });
+    else await c.set(key, value);
+    return true;
+  } catch (e) { return false; }
+}
+
+async function keys(pattern) {
+  const c = getClient();
+  if (!c) return [];
+  try { return await c.keys(pattern); } catch (e) { return []; }
+}
+
+module.exports = { get, set, keys, enabled: () => !!getClient() };
